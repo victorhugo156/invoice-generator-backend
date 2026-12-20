@@ -18,7 +18,7 @@ export async function auth(app: FastifyInstance) {
   app.get('/auth/me', { onRequest: [verifyJWT] }, async (request, reply) => {
     const user = await prisma.user.findUnique({
       where: { id: request.user.sub },
-      select: { id: true, name: true, email: true },
+      select: { id: true, email: true },
     })
     if (!user) {
       return reply.status(401).send({ message: 'Unauthorized' })
@@ -26,7 +26,6 @@ export async function auth(app: FastifyInstance) {
     return reply.status(200).send({ user })
   })
 
-  
   app.post('/auth/google', async (request, reply) => {
     // --- Step 1: Validate the request body ---
     // The frontend sends { credential: "<Google JWT>" }.
@@ -66,9 +65,9 @@ export async function auth(app: FastifyInstance) {
     // email → the user's Google email address
     // name  → the user's display name
     // Google doesn't guarantee email/name are present, so we guard here too.
-    const { sub, email, name } = payload
-    if (!email || !name) {
-      return reply.status(400).send({ message: 'email or name undefined' })
+    const { sub, email } = payload
+    if (!email) {
+      return reply.status(400).send({ message: 'email undefined' })
     }
 
     // --- Step 4: Look up the user in our database ---
@@ -107,7 +106,6 @@ export async function auth(app: FastifyInstance) {
       // account in the future, even if the user changes their email.
       const newUser = await prisma.user.create({
         data: {
-          name,
           email,
           google_id: sub,
           auth_provider: AuthProvider.GOOGLE,
@@ -160,7 +158,6 @@ export async function auth(app: FastifyInstance) {
     } else {
       const newUser = await prisma.user.create({
         data: {
-          name: email,
           email,
           auth_provider: AuthProvider.MAGIC_LINK,
         },

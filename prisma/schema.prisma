@@ -9,15 +9,40 @@ datasource db {
 
 model User {
   id            String       @id @default(uuid())
-  name          String
   email         String       @unique
   google_id     String?      @unique
+  profile       Profile?     
   auth_provider AuthProvider
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   magicLinks    MagicLink[]
 
   @@map("users")
+}
+
+model Profile {
+  id     String @id @default(uuid())
+  userId String @unique
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  firstName    String
+  lastName     String
+  phone        String?
+  userAddress  String?
+  userABN      String?
+  bank         String
+  accountName  String
+  bsb          String
+  accNumber    String
+  company        String?
+  companyAddress String?
+  suburb         String?
+  companyABN     String?
+  hourRate     Decimal  @db.Decimal(10, 2)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+
+  @@map("profiles")
 }
 
 enum AuthProvider {
