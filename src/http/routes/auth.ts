@@ -178,7 +178,10 @@ export async function auth(app: FastifyInstance) {
 
     const emailSent = await SendMagicLinkEmail(email, magicLinkUrl)
 
-    console.log('Email sent:', emailSent)
+    if(!emailSent) {
+      return reply.status(502).send({ message: 'Failed to send email' })
+    }
+
 
     return reply.status(200).send({ message: 'Login link has been sent' })
   })
